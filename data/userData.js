@@ -16,6 +16,7 @@ async function getUserById(id) {
     return rows[0];
 }
 
+
 /**
  * 
  * @param {{

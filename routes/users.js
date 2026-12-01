@@ -3,6 +3,7 @@ const router = express.Router();
 const userServices = require('../services/userServices')
 
 const jwt = require('jsonwebtoken');
+const AuthenticateWithJWT = require('../middlewares/AuthenticateWithJWT')
 
 router.post('/register', async function (req, res) {
     const newUserId = await userServices.createUser(req.body)
@@ -38,9 +39,12 @@ router.post('/login', async function (req, res) {
 
 });
 
-router.get('/me', function (req, res) {
+// return the current information for the logged in user (via JWT)
+router.get('/me', [AuthenticateWithJWT], async  function (req, res) {
+    const user = await userServices.getUserById(req.userId);
+    delete user.password;
     res.json(
-        { "message": "Me" }
+        user
     )
 })
 
