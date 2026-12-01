@@ -9,6 +9,7 @@ app.use(express.json());
 app.use(cors());
 
 const productRouter = require('./routes/products');
+const userRouter = require('./routes/users');
 
 // routes
 app.get('/', function(req,res){
@@ -18,6 +19,7 @@ app.get('/', function(req,res){
 })
 
 app.use('/api/products', productRouter);
+app.use('/api/users', userRouter);
 
 app.listen(3001, function(){
     console.log("Server is running");
