@@ -48,4 +48,18 @@ router.get('/me', [AuthenticateWithJWT], async  function (req, res) {
     )
 })
 
+router.put('/me', [AuthenticateWithJWT], async function(req, res){
+    try {
+        await userServices.updateUser(req.userId, req.body);
+        res.json({
+            'message':'Update successful'
+        })
+    } catch (e) {
+        res.status(500).json({
+            'message':"unable to update user",
+            'error': e.message
+        })
+    }
+})
+
 module.exports = router;

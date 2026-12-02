@@ -16,6 +16,16 @@ async function getUserById(id) {
     return rows[0];
 }
 
+async function getUserMarketingPreferencesById(id) {
+    if (!id) {
+        throw new Error("Invalid user id");
+    }
+    const [rows] = await pool.execute(`SELECT * FROM user_marketing_preferences
+        WHERE user_id=?`, [id]);
+
+    return rows;
+}
+
 
 /**
  * 
@@ -41,7 +51,7 @@ async function createUser({ name, email, password, salutation, country, marketin
             (name, email, password, salutation, country) VALUES (?,?,?,?,?)`,
             [name, email, password, salutation, country]);
 
-            // after mysql2 performs an insert, it will return a result, and the result.insertId will the primary key of the new row
+        // after mysql2 performs an insert, it will return a result, and the result.insertId will the primary key of the new row
         const newUserId = userResult.insertId;
 
         // step 2. create the row in the join table
@@ -62,8 +72,44 @@ async function createUser({ name, email, password, salutation, country, marketin
     }
 }
 
+async function updateUser(id, { name, email, salutation, country, marketingPreferences }) {
+
+    const connection = await pool.getConnection();
+    try {
+        await connection.beginTransaction();
+
+        await connection.execute(
+            `UPDATE users SET name=?, email=?, salutation=?, country=?
+                WHERE id=?
+            `, [name, email, salutation, country, id]
+        )
+
+        // delete all the marketing preferences for the user
+        await connection.execute("DELETE FROM user_marketing_preferences WHERE user_id=?", [id]);
+
+        // re-add the marketing preferences according to the form
+        for (let marketingPreferenceId of marketingPreferences) {
+            await connection.execute(`INSERT INTO 
+                    user_marketing_preferences (user_id, preference_id) 
+                     VALUES (?, ?)`, [id, marketingPreferenceId]);
+        }
+
+
+        await connection.commit();
+
+    } catch (e) {
+        await connection.rollback();
+        throw (e);
+    } finally {
+        connection.release();
+    }
+
+}
+
 module.exports = {
     getUserByEmail,
     getUserById,
-    createUser
+    createUser,
+    updateUser,
+    getUserMarketingPreferencesById
 }
