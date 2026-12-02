@@ -10,6 +10,7 @@ app.use(cors());
 
 const productRouter = require('./routes/products');
 const userRouter = require('./routes/users');
+const cartRouter = require('./routes/cart');
 
 // routes
 app.get('/', function(req,res){
@@ -20,6 +21,7 @@ app.get('/', function(req,res){
 
 app.use('/api/products', productRouter);
 app.use('/api/users', userRouter);
+app.use('/api/cart', cartRouter);
 
 app.listen(3001, function(){
     console.log("Server is running");
