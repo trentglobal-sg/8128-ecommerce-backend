@@ -9,7 +9,7 @@ async function createCheckoutSession(userId, orderItems, orderId) {
         allowed_payment_method_types: ['card'],
         line_items:lineItems,
         mode:"payment",
-        success_url:"https://www.google.com",
+        success_url:"https://literate-robot-pj974vjgp96xhrjxr-5173.app.github.dev/payment-success",
         cancel_url:"https://www.yahoo.com",
         metadata: {
             userId: userId,

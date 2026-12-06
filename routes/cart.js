@@ -16,7 +16,7 @@ router.get('/', [AuthenticateWithJWT], async function(req,res){
 
 router.put('/', [AuthenticateWithJWT], async function(req,res){
     try {
-        await cartServices.updateCartContents(req.userId, req.body);
+        await cartServices.updateCartContents(req.userId, req.body.cartItems);
         res.json({
             message:"Cart updated successfully"
         })
